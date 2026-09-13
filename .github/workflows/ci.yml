@@ -46,11 +46,17 @@ jobs:
           java-version: "21"
           cache: maven
 
+      # Requires an NVD API key to fetch current CVE data (nvd.nist.gov/developers/request-an-api-key);
+      # without one, NVD updates fail outright rather than just running slower. Set the
+      # NVD_API_KEY repo secret to make this scan actually check for CVEs; until then this
+      # step is expected to fail and is non-blocking (continue-on-error below).
       - name: OWASP Dependency-Check
+        continue-on-error: true
         run: |
           mvn -B org.owasp:dependency-check-maven:check \
             -DfailBuildOnCVSS=11 \
-            -Dformats=HTML,JSON
+            -Dformats=HTML,JSON \
+            ${{ secrets.NVD_API_KEY && format('-Dnvd.api.key={0}', secrets.NVD_API_KEY) || '' }}
 
       - name: Upload dependency report
         if: always()
