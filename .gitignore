@@ -38,3 +38,6 @@ src/main/resources/application-*.properties
 
 # Local environment variables (do not commit secrets)
 .env
+
+# Local run/console logs
+*.log
